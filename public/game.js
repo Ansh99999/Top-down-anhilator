@@ -86,8 +86,13 @@ function renderGarage() {
     const grid = document.getElementById('garage-grid');
     grid.innerHTML = '';
     game.vehicles.forEach((v, i) => {
-        let el = document.createElement('div');
-        el.className = 'vehicle-card' + (i === game.selectedVehicle ? ' selected' : '');
+        let el = document.createElement('button');
+        el.type = 'button';
+        const isSelected = i === game.selectedVehicle;
+        el.className = 'vehicle-card' + (isSelected ? ' selected' : '');
+        el.setAttribute('aria-pressed', isSelected);
+        el.setAttribute('aria-label', `${v.name}, ${v.desc}`);
+
         el.innerHTML = `
             <h3>${v.name}</h3>
             <p>${v.desc}</p>
@@ -95,18 +100,15 @@ function renderGarage() {
             <div class="stat-bar"><div class="stat-fill" style="width:${v.stats.damage*2}%"></div></div>
             <div class="stat-bar"><div class="stat-fill" style="width:${v.stats.speed*10}%"></div></div>
         `;
-        el.tabIndex = 0;
+
         const select = () => {
             game.selectedVehicle = i;
             renderGarage();
+            // Restore focus
+            const newBtns = grid.children;
+            if (newBtns[i]) newBtns[i].focus();
         };
         el.onclick = select;
-        el.onkeydown = (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                select();
-            }
-        };
         grid.appendChild(el);
     });
 }
@@ -201,8 +203,12 @@ abilityBtn.addEventListener('click', e => socket.emit('ability'));
 // Keyboard
 let keys = {};
 document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+
     keys[e.key] = true;
-    if (e.code === 'Space') socket.emit('dash'); // Space is now Dash
+    if (e.target.tagName !== 'BUTTON') {
+        if (e.code === 'Space') socket.emit('dash'); // Space is now Dash
+    }
     if (e.code === 'ShiftLeft') socket.emit('ability');
 });
 document.addEventListener('keyup', e => {
