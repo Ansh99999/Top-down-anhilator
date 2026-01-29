@@ -15,3 +15,7 @@
 ## 2026-01-28 - Focus Loss on Re-render
 **Learning:** In dynamic UIs where lists are rebuilt from scratch (like the Garage), selecting an item via keyboard triggers a re-render that destroys the focused element, causing focus to reset to `body`.
 **Action:** When making dynamic lists accessible, implement focus management logic to restore focus to the selected item (or its replacement) after re-rendering, preserving the user's context.
+
+## 2026-02-10 - Global Hotkeys vs. Semantic Buttons
+**Learning:** Global `keydown` listeners (like Space for "Dash") conflict with standard `<button>` keyboard behavior (Space triggers click). This causes duplicate actions when the button is focused.
+**Action:** In global keydown handlers, explicitly check if `document.activeElement` (or `e.target`) is a button/input before executing the hotkey action, or rely on the button's click handler exclusively for that action.

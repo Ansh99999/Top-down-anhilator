@@ -202,6 +202,8 @@ abilityBtn.addEventListener('click', e => socket.emit('ability'));
 let keys = {};
 document.addEventListener('keydown', e => {
     keys[e.key] = true;
+    // Prevent double dash if focused on a button or typing in input
+    if (e.code === 'Space' && ['BUTTON', 'INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     if (e.code === 'Space') socket.emit('dash'); // Space is now Dash
     if (e.code === 'ShiftLeft') socket.emit('ability');
 });
