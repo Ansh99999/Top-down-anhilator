@@ -202,6 +202,8 @@ abilityBtn.addEventListener('click', e => socket.emit('ability'));
 let keys = {};
 document.addEventListener('keydown', e => {
     keys[e.key] = true;
+    // Avoid double firing if focused on button
+    if (e.target.tagName === 'BUTTON' && e.code === 'Space') return;
     if (e.code === 'Space') socket.emit('dash'); // Space is now Dash
     if (e.code === 'ShiftLeft') socket.emit('ability');
 });
