@@ -433,8 +433,14 @@ class GameInstance {
       let owner=this.players[bot.owner];
       if(!owner){ delete this.players[bot.id]; return; }
 
-      let target=null; let minD=Infinity;
-      this.enemies.forEach(e=>{ let d=Math.hypot(e.x-bot.x,e.y-bot.y); if(d<minD){minD=d; target=e;} });
+      let target=null; let minDSq=Infinity;
+      this.enemies.forEach(e=>{
+          let dx = e.x - bot.x;
+          let dy = e.y - bot.y;
+          let dSq = dx*dx + dy*dy;
+          if(dSq<minDSq){minDSq=dSq; target=e;}
+      });
+      let minD = Math.sqrt(minDSq);
 
       if(target && minD<600){
         let ang=Math.atan2(target.y-bot.y, target.x-bot.x);
@@ -459,8 +465,13 @@ class GameInstance {
       this.structures.forEach((s, idx) => {
           s.life--;
           if (s.life % 30 === 0) {
-            let target = null, minD = 600;
-            this.enemies.forEach(e => { let d = Math.hypot(e.x - s.x, e.y - s.y); if (d < minD) { minD = d; target = e; } });
+            let target = null, minDSq = 600 * 600;
+            this.enemies.forEach(e => {
+                let dx = e.x - s.x;
+                let dy = e.y - s.y;
+                let dSq = dx*dx + dy*dy;
+                if (dSq < minDSq) { minDSq = dSq; target = e; }
+            });
             if (target) {
                 let a = Math.atan2(target.y - s.y, target.x - s.x);
                 this.bullets.push({ id: Math.random(), owner: s.owner, x: s.x, y: s.y, vx: Math.cos(a) * 15, vy: Math.sin(a) * 15, damage: 10, life: 60 });
@@ -500,13 +511,16 @@ class GameInstance {
       // AI Logic
       this.enemies.forEach(e => {
         // Find Target
-        let target = null; let minD = Infinity;
+        let target = null; let minDSq = Infinity;
         for (let id in this.players) {
           let p = this.players[id];
-          let d = Math.hypot(p.x - e.x, p.y - e.y);
-          if (p.type === 5) d /= 2; // Tank draws aggro
-          if (d < minD) { minD = d; target = p; }
+          let dx = p.x - e.x;
+          let dy = p.y - e.y;
+          let dSq = dx*dx + dy*dy;
+          if (p.type === 5) dSq /= 4; // Tank draws aggro
+          if (dSq < minDSq) { minDSq = dSq; target = p; }
         }
+        let minD = Math.sqrt(minDSq);
 
         e.stateTimer--;
         if (e.stateTimer <= 0) {
@@ -551,7 +565,9 @@ class GameInstance {
         if (b.owner === 'enemy') {
             for (let id in this.players) {
                 let p = this.players[id];
-                if (Math.hypot(b.x - p.x, b.y - p.y) < 20) {
+                let dx = b.x - p.x;
+                let dy = b.y - p.y;
+                if (dx*dx + dy*dy < 400) {
                     let dmg = b.damage;
                     let def = VEHICLE_DEFS[p.type] || VEHICLE_DEFS[0];
                     let type = b.type || 'KINETIC';
@@ -584,7 +600,9 @@ class GameInstance {
             for (let j = this.enemies.length - 1; j >= 0; j--) {
                 let e = this.enemies[j];
                 let hitR = e.radius || 32;
-                if (Math.hypot(b.x - e.x, b.y - e.y) < hitR) {
+                let dx = b.x - e.x;
+                let dy = b.y - e.y;
+                if (dx*dx + dy*dy < hitR*hitR) {
                     let reduction = e.modifiers.includes('ARMORED') ? 0.5 : 1;
                     e.hp -= b.damage * reduction;
                     this.bullets.splice(i, 1);
@@ -616,7 +634,10 @@ class GameInstance {
         let e = this.enemies[j];
         for(let id in this.players){
             let p = this.players[id];
-            if(Math.hypot(p.x-e.x, p.y-e.y) < e.radius + 20){
+            let dx = p.x - e.x;
+            let dy = p.y - e.y;
+            let hitDist = e.radius + 20;
+            if(dx*dx + dy*dy < hitDist*hitDist){
                 p.hp -= 1;
                 if(e.type === 8) { // Suicider Explode on Contact
                     e.hp = 0;
