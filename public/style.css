@@ -246,6 +246,14 @@ select:focus-visible, input[type="text"]:focus-visible {
   cursor: pointer;
 }
 
+button.dash-icon, button.ability-icon {
+  appearance: none;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  color: inherit;
+}
+
 /* Minimap */
 #minimap {
   width: 140px; height: 140px;
