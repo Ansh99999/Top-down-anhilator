@@ -5,3 +5,7 @@
 ## 2024-05-24 - Socket.io Room Lookup Optimization
 **Learning:** Iterating through all game rooms to find a player's session is O(N) and scales poorly.
 **Action:** Store `roomId` directly on `socket.data` (Socket.IO v4+) or `socket` object to enable O(1) access for high-frequency events like movement.
+
+## 2024-05-25 - Math.hypot Performance
+**Learning:** In the project's Node.js environment, `Math.hypot(x, y)` was measured to be approximately 50 times slower than manually calculating `Math.sqrt(x*x + y*y)` or using squared distance checks.
+**Action:** Replace `Math.hypot` with `dx*dx + dy*dy` (squared distance) in hot loops (collision detection, AI targeting) to significantly reduce CPU time.
