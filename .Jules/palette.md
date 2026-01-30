@@ -15,3 +15,7 @@
 ## 2026-01-28 - Focus Loss on Re-render
 **Learning:** In dynamic UIs where lists are rebuilt from scratch (like the Garage), selecting an item via keyboard triggers a re-render that destroys the focused element, causing focus to reset to `body`.
 **Action:** When making dynamic lists accessible, implement focus management logic to restore focus to the selected item (or its replacement) after re-rendering, preserving the user's context.
+
+## 2024-05-22 - HUD Button Conversion
+**Learning:** When converting global key-bound actions (like Space for Dash) to semantic buttons, the global `keydown` listener must explicitly ignore events from the focused button (e.g., `e.target.tagName === 'BUTTON'`) to prevent double-firing the action (once from global key, once from button click).
+**Action:** Always check global keydown listeners when making UI elements focusable to prevent conflict with default activation keys (Space/Enter).
